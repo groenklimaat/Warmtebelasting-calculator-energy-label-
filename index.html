@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0ea5e9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MijnApp">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warmteverlies Calculator - NBN EN 12831-1</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: var(--primary-color);
+            color: white;
+            padding: 2rem;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .language-switcher {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+        }
+        
+        .lang-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 0.5rem 1rem;
+            margin-left: 0.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .lang-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .lang-btn.active {
+            background: var(--secondary-color);
+            border-color: var(--secondary-color);
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .language-switcher {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-bottom: 1rem;
+                text-align: center;
+            }
+        }
+        
+        .calculator-section, .results-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid var(--secondary-color);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+        }
+        
+        .input-with-unit {
+            display: flex;
+            align-items: center;
+        }
+        
+        .input-with-unit input {
+            flex: 1;
+            border-radius: 5px 0 0 5px;
+        }
+        
+        .unit {
+            background: var(--light-color);
+            padding: 0.8rem 1rem;
+            border: 2px solid #ddd;
+            border-left: none;
+            border-radius: 0 5px 5px 0;
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+        
+        .btn {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: 600;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-calculate {
+            background: var(--success-color);
+            margin-top: 2rem;
+        }
+        
+        .btn-calculate:hover {
+            background: #229954;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .result-card {
+            background: var(--light-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 5px solid var(--secondary-color);
+        }
+        
+        .result-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0.5rem 0;
+        }
+        
+        .result-unit {
+            color: var(--dark-color);
+            font-weight: 500;
+        }
+        
+        .result-label {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .room-list {
+            margin-top: 2rem;
+        }
+        
+        .room-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 5px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .room-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .room-name {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+        
+        .room-power {
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+        
+        .material-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        
+        .material-row input {
+            flex: 1;
+        }
+        
+        .btn-remove {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-add {
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .tab-container {
+            margin-top: 2rem;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .tab {
+            padding: 1rem 2rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--dark-color);
+            position: relative;
+        }
+        
+        .tab.active {
+            color: var(--secondary-color);
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--secondary-color);
+        }
+        
+        .tab-content {
+            padding: 1.5rem 0;
+        }
+        
+        .tab-pane {
+            display: none;
+        }
+        
+        .tab-pane.active {
+            display: block;
+        }
+        
+        .help-text {
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            margin-top: 0.5rem;
+        }
+        
+        .error-message {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+        
+        .logo {
+            font-weight: 700;
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        /* Fixed: Total power house display - changed from black on black to white on dark blue */
+        .total-power-house {
+            background: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 2rem;
+            border-left: 5px solid var(--success-color);
+        }
+        
+        .total-power-house .result-label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .total-power-house .result-value {
+            color: white;
+        }
+        
+        .total-power-house .result-unit {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        /* Language specific styles */
+        .lang-nl {
+            display: block;
+        }
+        
+        .lang-en {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="language-switcher">
+                <button class="lang-btn active" onclick="switchLanguage('nl')">Nederlands</button>
+                <button class="lang-btn" onclick="switchLanguage('en')">English</button>
+            </div>
+            <h1 class="lang-nl">🔥 Warmteverlies Calculator</h1>
+            <h1 class="lang-en">🔥 Heat Loss Calculator</h1>
+            <p class="subtitle lang-nl">Bereken de warmtebelasting volgens NBN EN 12831-1 ANB:2020</p>
+            <p class="subtitle lang-en">Calculate heating load according to NBN EN 12831-1 ANB:2020</p>
+        </header>
+        
+        <div class="main-content">
+            <section class="calculator-section">
+                <div class="tab-container">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="gegevens">
+                            <span class="lang-nl">Projectgegevens</span>
+                            <span class="lang-en">Project Data</span>
+                        </button>
+                        <button class="tab" data-tab="ruimte">
+                            <span class="lang-nl">Ruimte Specificatie</span>
+                            <span class="lang-en">Room Specification</span>
+                        </button>
+                        <button class="tab" data-tab="ventilatie">
+                            <span class="lang-nl">Ventilatie</span>
+                            <span class="lang-en">Ventilation</span>
+                        </button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <!-- Tab 1: Projectgegevens -->
+                        <div class="tab-pane active" id="gegevens">
+                            <h2 class="lang-nl">Projectgegevens</h2>
+                            <h2 class="lang-en">Project Data</h2>
+                            
+                            <div class="form-group">
+                                <label for="gemeente" class="lang-nl">Gemeente / Locatie</label>
+                                <label for="gemeente" class="lang-en">Municipality / Location</label>
+                                <select id="gemeente">
+                                    <option value="-7">Aalst (-7°C)</option>
+                                    <option value="-6">Kustgebied (-6°C)</option>
+                                    <option value="-8">Berggebied (-8°C)</option>
+                                    <option value="-9">Hoge Ardennen (-9°C)</option>
+                                    <option value="-10">Hoge Venen (-10°C)</option>
+                                    <option value="-11">Hoge plateaus (-11°C)</option>
+                                </select>
+                                <div class="help-text lang-nl">Selecteer uw gemeente voor de correcte buitentemperatuur</div>
+                                <div class="help-text lang-en">Select your municipality for the correct outdoor temperature</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="buitentemp" class="lang-nl">Buitentemperatuur (θ<sub>e</sub>)</label>
+                                <label for="buitentemp" class="lang-en">Outdoor temperature (θ<sub>e</sub>)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="buitentemp" value="-7" step="0.1">
+                                    <span class="unit">°C</span>
+                                </div>
+                                <div class="help-text lang-nl">Ontwerpbuitentemperatuur volgens NBN EN 12831-1</div>
+                                <div class="help-text lang-en">Design outdoor temperature according to NBN EN 12831-1</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="jaargemiddelde" class="lang-nl">Jaargemiddelde temperatuur (θ<sub>e,m</sub>)</label>
+                                <label for="jaargemiddelde" class="lang-en">Annual average temperature (θ<sub>e,m</sub>)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="jaargemiddelde" value="10" step="0.1">
+                                    <span class="unit">°C</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Tab 2: Ruimte specificatie -->
+                        <div class="tab-pane" id="ruimte">
+                            <h2 class="lang-nl">Ruimte Specificatie</h2>
+                            <h2 class="lang-en">Room Specification</h2>
+                            
+                            <div class="form-group">
+                                <label for="ruimtenaam" class="lang-nl">Ruimte Naam</label>
+                                <label for="ruimtenaam" class="lang-en">Room Name</label>
+                                <input type="text" id="ruimtenaam" value="Leefkamer" placeholder="Bijv. Leefkamer, Slaapkamer, Badkamer">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="binnentemp" class="lang-nl">Binnentemperatuur (θ<sub>int</sub>)</label>
+                                <label for="binnentemp" class="lang-en">Indoor temperature (θ<sub>int</sub>)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="binnentemp" value="20" step="0.1">
+                                    <span class="unit">°C</span>
+                                </div>
+                                <div class="help-text lang-nl">Gewenste temperatuur in de ruimte</div>
+                                <div class="help-text lang-en">Desired temperature in the room</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="lengte" class="lang-nl">Lengte van de ruimte</label>
+                                <label for="lengte" class="lang-en">Room length</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="lengte" value="5" step="0.1">
+                                    <span class="unit">m</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="breedte" class="lang-nl">Breedte van de ruimte</label>
+                                <label for="breedte" class="lang-en">Room width</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="breedte" value="4" step="0.1">
+                                    <span class="unit">m</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="hoogte" class="lang-nl">Hoogte van de ruimte</label>
+                                <label for="hoogte" class="lang-en">Room height</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="hoogte" value="2.5" step="0.1">
+                                    <span class="unit">m</span>
+                                </div>
+                            </div>
+                            
+                            <h3 class="lang-nl">Wandopbouw</h3>
+                            <h3 class="lang-en">Wall Composition</h3>
+                            <div id="materialen-container">
+                                <!-- Materialen worden hier dynamisch toegevoegd -->
+                                <div class="material-row">
+                                    <select class="materiaal-select">
+                                        <option value="0.22" class="lang-nl">Snelbouwsteen (λ=0.22 W/mK)</option>
+                                        <option value="0.22" class="lang-en">Cellular concrete block (λ=0.22 W/mK)</option>
+                                        <option value="0.04" class="lang-nl">Glaswol (λ=0.04 W/mK)</option>
+                                        <option value="0.04" class="lang-en">Glass wool (λ=0.04 W/mK)</option>
+                                        <option value="0.027" class="lang-nl">PUR (λ=0.027 W/mK)</option>
+                                        <option value="0.027" class="lang-en">PUR (λ=0.027 W/mK)</option>
+                                        <option value="0.52" class="lang-nl">Gipspleister (λ=0.52 W/mK)</option>
+                                        <option value="0.52" class="lang-en">Gypsum plaster (λ=0.52 W/mK)</option>
+                                        <option value="0.87" class="lang-nl">Volle baksteen (λ=0.87 W/mK)</option>
+                                        <option value="0.87" class="lang-en">Solid brick (λ=0.87 W/mK)</option>
+                                        <option value="1.4" class="lang-nl">Dubbel glas (λ=1.4 W/mK)</option>
+                                        <option value="1.4" class="lang-en">Double glazing (λ=1.4 W/mK)</option>
+                                        <option value="2.0" class="lang-nl">Enkel glas (λ=2.0 W/mK)</option>
+                                        <option value="2.0" class="lang-en">Single glazing (λ=2.0 W/mK)</option>
+                                        <option value="0.16" class="lang-nl">Beton (λ=0.16 W/mK)</option>
+                                        <option value="0.16" class="lang-en">Concrete (λ=0.16 W/mK)</option>
+                                    </select>
+                                    <input type="number" class="dikte-input" placeholder="Dikte" value="0.14" step="0.01">
+                                    <span class="unit">m</span>
+                                    <button class="btn-remove" onclick="verwijderMateriaal(this)">×</button>
+                                </div>
+                            </div>
+                            <button class="btn-add" onclick="voegMateriaalToe()">
+                                <span class="lang-nl">+ Voeg materiaallaag toe</span>
+                                <span class="lang-en">+ Add material layer</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Tab 3: Ventilatie -->
+                        <div class="tab-pane" id="ventilatie">
+                            <h2 class="lang-nl">Ventilatie Gegevens</h2>
+                            <h2 class="lang-en">Ventilation Data</h2>
+                            
+                            <div class="form-group">
+                                <label for="ventilatiesysteem" class="lang-nl">Type ventilatiesysteem</label>
+                                <label for="ventilatiesysteem" class="lang-en">Ventilation system type</label>
+                                <select id="ventilatiesysteem">
+                                    <option value="A" class="lang-nl">Systeem A - Natuurlijke ventilatie</option>
+                                    <option value="A" class="lang-en">System A - Natural ventilation</option>
+                                    <option value="C" class="lang-nl">Systeem C - Mechanische afvoer</option>
+                                    <option value="C" class="lang-en">System C - Mechanical exhaust</option>
+                                    <option value="D" class="lang-nl">Systeem D - Balansventilatie</option>
+                                    <option value="D" class="lang-en">System D - Balanced ventilation</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="n50" class="lang-nl">Luchtdichtheid n<sub>50</sub></label>
+                                <label for="n50" class="lang-en">Air tightness n<sub>50</sub></label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="n50" value="3" step="0.1">
+                                    <span class="unit">h⁻¹</span>
+                                </div>
+                                <div class="help-text lang-nl">Infiltratievoud bij 50 Pa drukverschil (standaard: 3 h⁻¹)</div>
+                                <div class="help-text lang-en">Infiltration rate at 50 Pa pressure difference (default: 3 h⁻¹)</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ventilatiedebiet" class="lang-nl">Ventilatiedebiet (indien bekend)</label>
+                                <label for="ventilatiedebiet" class="lang-en">Ventilation flow rate (if known)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="ventilatiedebiet" value="" step="0.1">
+                                    <span class="unit">m³/h</span>
+                                </div>
+                                <div class="help-text lang-nl">Laat leeg voor automatische berekening volgens NBN D50-001</div>
+                                <div class="help-text lang-en">Leave empty for automatic calculation according to NBN D50-001</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-calculate" onclick="berekenWarmteverlies()">
+                    <span class="lang-nl">Bereken Warmteverlies</span>
+                    <span class="lang-en">Calculate Heat Loss</span>
+                </button>
+                <button class="btn" onclick="voegRuimteToe()" style="margin-top: 1rem; background: var(--dark-color);">
+                    <span class="lang-nl">Voeg Ruimte Toe</span>
+                    <span class="lang-en">Add Room</span>
+                </button>
+                <button class="btn" onclick="resetCalculator()" style="margin-top: 1rem; background: var(--accent-color);">
+                    <span class="lang-nl">Reset Alles</span>
+                    <span class="lang-en">Reset All</span>
+                </button>
+            </section>
+            
+            <section class="results-section">
+                <h2 class="lang-nl">Berekeningsresultaten</h2>
+                <h2 class="lang-en">Calculation Results</h2>
+                
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-label lang-nl">ΔT Temperatuurverschil</div>
+                        <div class="result-label lang-en">ΔT Temperature Difference</div>
+                        <div class="result-value" id="result-deltaT">0</div>
+                        <div class="result-unit">°C</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-label lang-nl">Transmissie Φ<sub>T</sub></div>
+                        <div class="result-label lang-en">Transmission Φ<sub>T</sub></div>
+                        <div class="result-value" id="result-transmissie">0</div>
+                        <div class="result-unit">W</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-label lang-nl">Ventilatie Φ<sub>V</sub></div>
+                        <div class="result-label lang-en">Ventilation Φ<sub>V</sub></div>
+                        <div class="result-value" id="result-ventilatie">0</div>
+                        <div class="result-unit">W</div>
+                    </div>
+                    
+                    <div class="result-card">
+                        <div class="result-label lang-nl">Totaal Φ<sub>HL</sub></div>
+                        <div class="result-label lang-en">Total Φ<sub>HL</sub></div>
+                        <div class="result-value" id="result-totaal">0</div>
+                        <div class="result-unit">W</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="u-waarde" class="lang-nl">Berekende U-waarde</label>
+                    <label for="u-waarde" class="lang-en">Calculated U-value</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="u-waarde" readonly>
+                        <span class="unit">W/(m²·K)</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="oppervlakte" class="lang-nl">Wandoppervlakte</label>
+                    <label for="oppervlakte" class="lang-en">Wall surface area</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="oppervlakte" readonly>
+                        <span class="unit">m²</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="volume" class="lang-nl">Ruimtevolume</label>
+                    <label for="volume" class="lang-en">Room volume</label>
+                    <div class="input-with-unit">
+                        <input type="number" id="volume" readonly>
+                        <span class="unit">m³</span>
+                    </div>
+                </div>
+                
+                <div class="room-list">
+                    <h3 class="lang-nl">Ruimte Overzicht</h3>
+                    <h3 class="lang-en">Room Overview</h3>
+                    <div id="ruimten-lijst">
+                        <!-- Ruimten worden hier dynamisch toegevoegd -->
+                        <div class="room-item">
+                            <div class="room-header">
+                                <span class="room-name">Leefkamer</span>
+                                <span class="room-power">1420 W</span>
+                            </div>
+                            <div>20°C | 5m × 4m × 2.5m | U = 0.28 W/(m²·K)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fixed: Totaal vermogen woning display -->
+                    <div class="total-power-house">
+                        <div class="result-label lang-nl">TOTAAL VERMOGEN WONING</div>
+                        <div class="result-label lang-en">TOTAL HOUSE POWER</div>
+                        <div class="result-value" id="totaal-vermogen">0</div>
+                        <div class="result-unit">W</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        
+        <footer>
+            <div class="logo lang-nl">Warmteverlies Calculator v1.0</div>
+            <div class="logo lang-en">Heat Loss Calculator v1.0</div>
+            <p class="lang-nl">Ontwikkeld volgens NBN EN 12831-1 ANB:2020 norm</p>
+            <p class="lang-en">Developed according to NBN EN 12831-1 ANB:2020 standard</p>
+            <p class="lang-nl">© 2024 - Gebruik voor professionele berekeningen</p>
+            <p class="lang-en">© 2024 - For professional calculation use</p>
+        </footer>
+    </div>
+    
+    <script>
+        // Globale variabelen
+        let alleRuimten = [];
+        let huidigeRuimteIndex = 0;
+        let currentLanguage = 'nl';
+        
+        // Taalwissel functie
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            
+            // Update taal knoppen
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.lang-btn[onclick="switchLanguage('${lang}')"]`).classList.add('active');
+            
+            // Toon/verberg taal specifieke elementen
+            document.querySelectorAll('.lang-nl, .lang-en').forEach(el => {
+                el.style.display = 'none';
+            });
+            document.querySelectorAll(`.lang-${lang}`).forEach(el => {
+                el.style.display = 'block';
+            });
+            
+            // Update select opties voor materialen
+            updateMaterialOptions(lang);
+        }
+        
+        // Update materiaal opties op basis van taal
+        function updateMaterialOptions(lang) {
+            const materialSelects = document.querySelectorAll('.materiaal-select');
+            materialSelects.forEach(select => {
+                // Bewaar huidige waarde
+                const currentValue = select.value;
+                
+                // Filter opties op taal
+                const options = select.querySelectorAll('option');
+                options.forEach(option => {
+                    if (option.classList.contains(`lang-${lang}`) || !option.classList.contains('lang-nl') && !option.classList.contains('lang-en')) {
+                        option.style.display = 'block';
+                    } else {
+                        option.style.display = 'none';
+                    }
+                });
+                
+                // Zet waarde terug
+                select.value = currentValue;
+            });
+        }
+        
+        // Tab functionaliteit
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Update active tab content
+                document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+        
+        // Materiaal lagen beheer
+        function voegMateriaalToe() {
+            const container = document.getElementById('materialen-container');
+            const nieuweRij = document.createElement('div');
+            nieuweRij.className = 'material-row';
+            nieuweRij.innerHTML = `
+                <select class="materiaal-select">
+                    <option value="0.22" class="lang-nl">Snelbouwsteen (λ=0.22 W/mK)</option>
+                    <option value="0.22" class="lang-en">Cellular concrete block (λ=0.22 W/mK)</option>
+                    <option value="0.04" class="lang-nl">Glaswol (λ=0.04 W/mK)</option>
+                    <option value="0.04" class="lang-en">Glass wool (λ=0.04 W/mK)</option>
+                    <option value="0.027" class="lang-nl">PUR (λ=0.027 W/mK)</option>
+                    <option value="0.027" class="lang-en">PUR (λ=0.027 W/mK)</option>
+                    <option value="0.52" class="lang-nl">Gipspleister (λ=0.52 W/mK)</option>
+                    <option value="0.52" class="lang-en">Gypsum plaster (λ=0.52 W/mK)</option>
+                    <option value="0.87" class="lang-nl">Volle baksteen (λ=0.87 W/mK)</option>
+                    <option value="0.87" class="lang-en">Solid brick (λ=0.87 W/mK)</option>
+                    <option value="1.4" class="lang-nl">Dubbel glas (λ=1.4 W/mK)</option>
+                    <option value="1.4" class="lang-en">Double glazing (λ=1.4 W/mK)</option>
+                    <option value="2.0" class="lang-nl">Enkel glas (λ=2.0 W/mK)</option>
+                    <option value="2.0" class="lang-en">Single glazing (λ=2.0 W/mK)</option>
+                    <option value="0.16" class="lang-nl">Beton (λ=0.16 W/mK)</option>
+                    <option value="0.16" class="lang-en">Concrete (λ=0.16 W/mK)</option>
+                </select>
+                <input type="number" class="dikte-input" placeholder="Dikte" value="0.10" step="0.01">
+                <span class="unit">m</span>
+                <button class="btn-remove" onclick="verwijderMateriaal(this)">×</button>
+            `;
+            container.appendChild(nieuweRij);
+            updateMaterialOptions(currentLanguage);
+        }
+        
+        function verwijderMateriaal(button) {
+            const container = document.getElementById('materialen-container');
+            if (container.children.length > 1) {
+                button.parentElement.remove();
+            }
+        }
+        
+        // Bereken U-waarde
+        function berekenUWaarde() {
+            const materialenRijen = document.querySelectorAll('.material-row');
+            let totaleWeerstand = 0.17; // Start met Rsi + Rse voor buitenmuur
+            
+            materialenRijen.forEach(rij => {
+                const lambda = parseFloat(rij.querySelector('.materiaal-select').value);
+                const dikte = parseFloat(rij.querySelector('.dikte-input').value) || 0;
+                
+                if (lambda > 0 && dikte > 0) {
+                    totaleWeerstand += dikte / lambda;
+                }
+            });
+            
+            const uWaarde = totaleWeerstand > 0 ? (1 / totaleWeerstand).toFixed(3) : 0;
+            document.getElementById('u-waarde').value = uWaarde;
+            
+            return parseFloat(uWaarde);
+        }
+        
+        // Bereken ventilatiedebiet
+        function berekenVentilatiedebiet(volume) {
+            const n50 = parseFloat(document.getElementById('n50').value) || 3;
+            const ventilatiedebietInput = document.getElementById('ventilatiedebiet').value;
+            
+            if (ventilatiedebietInput && ventilatiedebietInput > 0) {
+                return parseFloat(ventilatiedebietInput);
+            }
+            
+            // Volgens NBN EN 12831-1: qv,leak = 0.1 * n50 * V
+            const qv_leak = 0.1 * n50 * volume;
+            
+            // Minimale hygiënische ventilatie: qv,min = 0.5 * V
+            const qv_min = 0.5 * volume;
+            
+            // Neem de grootste van de twee
+            return Math.max(qv_leak, qv_min);
+        }
+        
+        // Hoofdberekening functie
+        function berekenWarmteverlies() {
+            // Basis gegevens
+            const θ_e = parseFloat(document.getElementById('buitentemp').value);
+            const θ_int = parseFloat(document.getElementById('binnentemp').value);
+            const ΔT = θ_int - θ_e;
+            
+            // Ruimte afmetingen
+            const lengte = parseFloat(document.getElementById('lengte').value);
+            const breedte = parseFloat(document.getElementById('breedte').value);
+            const hoogte = parseFloat(document.getElementById('hoogte').value);
+            
+            // Bereken oppervlakten en volume
+            const vloeroppervlakte = lengte * breedte;
+            const wandoppervlakte = 2 * (lengte + breedte) * hoogte;
+            const volume = vloeroppervlakte * hoogte;
+            
+            // Bereken U-waarde
+            const uWaarde = berekenUWaarde();
+            
+            // Bereken transmissieverlies
+            // Φ_T = U × A × ΔT
+            const Φ_T = uWaarde * wandoppervlakte * ΔT;
+            
+            // Bereken ventilatieverlies
+            const qv = berekenVentilatiedebiet(volume);
+            const Φ_V = 0.34 * qv * ΔT; // H_V = 0.34 × qv
+            
+            // Totaal warmteverlies
+            const Φ_HL = Φ_T + Φ_V;
+            
+            // Update resultaten
+            document.getElementById('result-deltaT').textContent = ΔT.toFixed(1);
+            document.getElementById('result-transmissie').textContent = Math.round(Φ_T);
+            document.getElementById('result-ventilatie').textContent = Math.round(Φ_V);
+            document.getElementById('result-totaal').textContent = Math.round(Φ_HL);
+            document.getElementById('oppervlakte').value = wandoppervlakte.toFixed(2);
+            document.getElementById('volume').value = volume.toFixed(2);
+            
+            return {
+                ΔT: ΔT,
+                Φ_T: Φ_T,
+                Φ_V: Φ_V,
+                Φ_HL: Φ_HL,
+                uWaarde: uWaarde,
+                oppervlakte: wandoppervlakte,
+                volume: volume
+            };
+        }
+        
+        // Ruimte toevoegen aan lijst
+        function voegRuimteToe() {
+            const resultaten = berekenWarmteverlies();
+            const ruimtenaam = document.getElementById('ruimtenaam').value || 
+                (currentLanguage === 'nl' ? `Ruimte ${alleRuimten.length + 1}` : `Room ${alleRuimten.length + 1}`);
+            const θ_int = parseFloat(document.getElementById('binnentemp').value);
+            const lengte = parseFloat(document.getElementById('lengte').value);
+            const breedte = parseFloat(document.getElementById('breedte').value);
+            
+            const ruimte = {
+                naam: ruimtenaam,
+                temperatuur: θ_int,
+                afmetingen: `${lengte}m × ${breedte}m`,
+                uWaarde: resultaten.uWaarde.toFixed(2),
+                Φ_HL: Math.round(resultaten.Φ_HL)
+            };
+            
+            alleRuimten.push(ruimte);
+            updateRuimtenLijst();
+            
+            // Reset form voor volgende ruimte
+            document.getElementById('ruimtenaam').value = '';
+            document.getElementById('binnentemp').value = 20;
+        }
+        
+        // Update ruimten lijst
+        function updateRuimtenLijst() {
+            const container = document.getElementById('ruimten-lijst');
+            container.innerHTML = '';
+            
+            let totaalVermogen = 0;
+            
+            alleRuimten.forEach((ruimte, index) => {
+                totaalVermogen += ruimte.Φ_HL;
+                
+                const ruimteElement = document.createElement('div');
+                ruimteElement.className = 'room-item';
+                ruimteElement.innerHTML = `
+                    <div class="room-header">
+                        <span class="room-name">${ruimte.naam}</span>
+                        <span class="room-power">${ruimte.Φ_HL} W</span>
+                    </div>
+                    <div>${ruimte.temperatuur}°C | ${ruimte.afmetingen} | U = ${ruimte.uWaarde} W/(m²·K)</div>
+                `;
+                container.appendChild(ruimteElement);
+            });
+            
+            document.getElementById('totaal-vermogen').textContent = totaalVermogen;
+        }
+        
+        // Reset calculator
+        function resetCalculator() {
+            const confirmMessage = currentLanguage === 'nl' 
+                ? 'Weet je zeker dat je alle gegevens wilt resetten?' 
+                : 'Are you sure you want to reset all data?';
+            
+            if (confirm(confirmMessage)) {
+                // Reset formulier
+                document.getElementById('gemeente').value = '-7';
+                document.getElementById('buitentemp').value = '-7';
+                document.getElementById('jaargemiddelde').value = '10';
+                document.getElementById('ruimtenaam').value = currentLanguage === 'nl' ? 'Leefkamer' : 'Living Room';
+                document.getElementById('binnentemp').value = '20';
+                document.getElementById('lengte').value = '5';
+                document.getElementById('breedte').value = '4';
+                document.getElementById('hoogte').value = '2.5';
+                document.getElementById('ventilatiesysteem').value = 'A';
+                document.getElementById('n50').value = '3';
+                document.getElementById('ventilatiedebiet').value = '';
+                
+                // Reset materialen
+                const container = document.getElementById('materialen-container');
+                container.innerHTML = `
+                    <div class="material-row">
+                        <select class="materiaal-select">
+                            <option value="0.22" class="lang-nl">Snelbouwsteen (λ=0.22 W/mK)</option>
+                            <option value="0.22" class="lang-en">Cellular concrete block (λ=0.22 W/mK)</option>
+                            <option value="0.04" class="lang-nl">Glaswol (λ=0.04 W/mK)</option>
+                            <option value="0.04" class="lang-en">Glass wool (λ=0.04 W/mK)</option>
+                            <option value="0.027" class="lang-nl">PUR (λ=0.027 W/mK)</option>
+                            <option value="0.027" class="lang-en">PUR (λ=0.027 W/mK)</option>
+                            <option value="0.52" class="lang-nl">Gipspleister (λ=0.52 W/mK)</option>
+                            <option value="0.52" class="lang-en">Gypsum plaster (λ=0.52 W/mK)</option>
+                            <option value="0.87" class="lang-nl">Volle baksteen (λ=0.87 W/mK)</option>
+                            <option value="0.87" class="lang-en">Solid brick (λ=0.87 W/mK)</option>
+                            <option value="1.4" class="lang-nl">Dubbel glas (λ=1.4 W/mK)</option>
+                            <option value="1.4" class="lang-en">Double glazing (λ=1.4 W/mK)</option>
+                            <option value="2.0" class="lang-nl">Enkel glas (λ=2.0 W/mK)</option>
+                            <option value="2.0" class="lang-en">Single glazing (λ=2.0 W/mK)</option>
+                            <option value="0.16" class="lang-nl">Beton (λ=0.16 W/mK)</option>
+                            <option value="0.16" class="lang-en">Concrete (λ=0.16 W/mK)</option>
+                        </select>
+                        <input type="number" class="dikte-input" placeholder="Dikte" value="0.14" step="0.01">
+                        <span class="unit">m</span>
+                        <button class="btn-remove" onclick="verwijderMateriaal(this)">×</button>
+                    </div>
+                `;
+                updateMaterialOptions(currentLanguage);
+                
+                // Reset resultaten
+                document.getElementById('result-deltaT').textContent = '0';
+                document.getElementById('result-transmissie').textContent = '0';
+                document.getElementById('result-ventilatie').textContent = '0';
+                document.getElementById('result-totaal').textContent = '0';
+                document.getElementById('u-waarde').value = '';
+                document.getElementById('oppervlakte').value = '';
+                document.getElementById('volume').value = '';
+                
+                // Reset ruimten lijst
+                alleRuimten = [];
+                updateRuimtenLijst();
+            }
+        }
+        
+        // Automatische update bij gemeenteselectie
+        document.getElementById('gemeente').addEventListener('change', function() {
+            const temp = parseFloat(this.value);
+            document.getElementById('buitentemp').value = temp;
+            
+            // Stel jaargemiddelde in op basis van buitentemp
+            if (temp === -6) {
+                document.getElementById('jaargemiddelde').value = 11;
+            } else if (temp === -7) {
+                document.getElementById('jaargemiddelde').value = 10;
+            } else if (temp === -8) {
+                document.getElementById('jaargemiddelde').value = 9;
+            } else if (temp === -9) {
+                document.getElementById('jaargemiddelde').value = 8;
+            } else if (temp === -10) {
+                document.getElementById('jaargemiddelde').value = 7;
+            } else if (temp === -11) {
+                document.getElementById('jaargemiddelde').value = 6;
+            }
+        });
+        
+        // Initialiseer bij laden
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update materiaal opties voor huidige taal
+            updateMaterialOptions(currentLanguage);
+            
+            // Voeg een voorbeeldruimte toe
+            const voorbeeldRuimte = {
+                naam: currentLanguage === 'nl' ? "Leefkamer" : "Living Room",
+                temperatuur: 20,
+                afmetingen: "5m × 4m",
+                uWaarde: "0.28",
+                Φ_HL: 1420
+            };
+            alleRuimten.push(voorbeeldRuimte);
+            updateRuimtenLijst();
+        });
+    </script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./service-worker.js')
+        .then(reg => console.log('SW:', reg.scope))
+        .catch(err => console.error('SW error:', err));
+    });
+  }
+</script>
+</body>
+</html>

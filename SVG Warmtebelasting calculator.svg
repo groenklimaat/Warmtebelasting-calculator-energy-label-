@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Achtergrond -->
+  <rect width="64" height="64" rx="12" fill="#2c3e50"/>
+
+  <!-- Huis -->
+  <polygon points="32,10 8,28 56,28" fill="#3498db" stroke="#ecf0f1" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="12" y="28" width="40" height="26" fill="#3498db" stroke="#ecf0f1" stroke-width="1.5"/>
+  <rect x="28" y="40" width="8" height="14" fill="#2c3e50" stroke="#ecf0f1" stroke-width="1"/>
+
+  <!-- Raam -->
+  <rect x="16" y="32" width="8" height="8" fill="#ecf0f1" stroke="#2c3e50" stroke-width="1"/>
+  <line x1="20" y1="32" x2="20" y2="40" stroke="#2c3e50" stroke-width="1"/>
+  <line x1="16" y1="36" x2="24" y2="36" stroke="#2c3e50" stroke-width="1"/>
+
+  <!-- Warmte / vlam -->
+  <path d="M50,38 C50,38 48,42 48,45 C48,48 50,50 52,50 C54,50 56,48 56,45 C56,42 54,38 54,38 C54,38 53,41 52,41 C51,41 50,38 50,38 Z"
+        fill="#e74c3c" stroke="#c0392b" stroke-width="0.8"/>
+
+  <!-- Warmtestralen -->
+  <path d="M44,34 L46,36" stroke="#f39c12" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M46,30 L49,32" stroke="#f39c12" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M58,34 L56,36" stroke="#f39c12" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M56,30 L53,32" stroke="#f39c12" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
